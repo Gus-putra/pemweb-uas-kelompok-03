@@ -210,8 +210,12 @@ document.addEventListener('DOMContentLoaded', () => {
         formEditDokter.addEventListener('submit', async (event) => {
             event.preventDefault();
 
-            const id = new URL(formEditDokter.action).pathname.match(/\/dokter\/(\d+)/)[1];
+            if (!formEditDokter.checkValidity()) {
+                formEditDokter.reportValidity();
+                return;
+            }
 
+            const id = formEditDokter.dataset.id;
             const data = Object.fromEntries(new FormData(formEditDokter));
 
             try {
@@ -229,12 +233,30 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(hasil.pesan || 'Gagal memperbarui data dokter');
                 }
 
-                alert('Data dokter berhasil diperbarui!');
-                window.location.href = '/dokter';
+                let pesan = document.getElementById('pesanEditDokter');
+
+                if (!pesan) {
+                    pesan = document.createElement('div');
+                    pesan.id = 'pesanEditDokter';
+                    pesan.className = 'alert alert-success mt-3';
+                    formEditDokter.after(pesan);
+                }
+
+                pesan.textContent = hasil.pesan;
 
             } catch (error) {
                 console.error(error);
-                alert(error.message);
+
+                let pesan = document.getElementById('pesanEditDokter');
+
+                if (!pesan) {
+                    pesan = document.createElement('div');
+                    pesan.id = 'pesanEditDokter';
+                    pesan.className = 'alert alert-danger mt-3';
+                    formEditDokter.after(pesan);
+                }
+
+                pesan.textContent = error.message;
             }
         });
     }
