@@ -1,0 +1,77 @@
+/* Custom Modal Overlay (dikontrol via classList 'is-open') */
+.custom-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.custom-modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.custom-modal-box {
+    background: #ffffff;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 440px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    transform: translateY(-12px);
+    transition: transform 0.2s ease;
+}
+
+.custom-modal-backdrop.is-open .custom-modal-box {
+    transform: translateY(0);
+}
+
+/* Custom Toast Notification (dikontrol via classList 'is-visible') */
+.custom-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: #ffffff;
+    background-color: #212529;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    z-index: 1100;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
+    transition: all 0.25s ease;
+}
+
+.custom-toast.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.custom-toast.toast-error {
+    background-color: #dc3545;
+}
+
+.custom-toast.toast-info {
+    background-color: #0d6efd;
+}
+
+/* Indikator Validasi Inline */
+.error-msg {
+    display: block;
+    font-size: 0.85rem;
+    color: #dc3545;
+    margin-top: 4px;
+    min-height: 18px;
+}
+
+.hidden-row {
+    display: none !important;
+}
