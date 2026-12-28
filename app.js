@@ -27,6 +27,10 @@ app.use('/dokter', dokterRoutes);
 const dokterApiRoutes = require('./routes/dokterApiRoutes');
 app.use('/api/dokter', dokterApiRoutes);
 
+// API Pendaftaran
+const apiPendaftaranRoutes = require('./routes/apiPendaftaranRoutes');
+app.use('/api/pendaftaran', apiPendaftaranRoutes);
+
 const obatRoutes = require('./routes/obatRoutes');
 app.use('/obat', obatRoutes);
 

@@ -1,10 +1,9 @@
-
 const db = require('../config/database');
 
 const Pendaftaran = {
     getAll: async () => {
         const [rows] = await db.query(`
-                SELECT
+            SELECT
                 pendaftaran.*,
                 pasien.nama AS nama_pasien,
                 dokter.nama_dokter AS nama_dokter
@@ -13,6 +12,32 @@ const Pendaftaran = {
             LEFT JOIN dokter ON pendaftaran.dokter_id = dokter.id
             ORDER BY pendaftaran.id DESC
         `);
+        return rows;
+    },
+
+    search: async (keyword) => {
+        const searchTerm = `%${keyword}%`;
+
+        const [rows] = await db.query(`
+            SELECT
+                pendaftaran.*,
+                pasien.nama AS nama_pasien,
+                dokter.nama_dokter AS nama_dokter
+            FROM pendaftaran
+            LEFT JOIN pasien ON pendaftaran.pasien_id = pasien.id
+            LEFT JOIN dokter ON pendaftaran.dokter_id = dokter.id
+            WHERE pasien.nama LIKE ?
+               OR dokter.nama_dokter LIKE ?
+               OR pendaftaran.keluhan LIKE ?
+               OR pendaftaran.status LIKE ?
+            ORDER BY pendaftaran.id DESC
+        `, [
+            searchTerm,
+            searchTerm,
+            searchTerm,
+            searchTerm
+        ]);
+
         return rows;
     },
 
