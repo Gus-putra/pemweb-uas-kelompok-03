@@ -5,7 +5,7 @@ const methodOverride = require('method-override');
 const path = require('path');
 require('dotenv').config();
 
-app.set('vihttps://github.com/Gus-putra/pemweb-uas-kelompok-03/pull/3ew engine', 'ejs');
+app.set('view engine', 'ejs');
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
