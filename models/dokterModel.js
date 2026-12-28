@@ -5,6 +5,24 @@ const Dokter = {
         const [rows] = await db.query('SELECT * FROM dokter ORDER BY id DESC');
         return rows;
     },
+    search: async (keyword) => {
+    const query = `
+        SELECT * FROM dokter
+        WHERE nama_dokter LIKE ?
+        OR spesialisasi LIKE ?
+        OR jadwal_praktik LIKE ?
+        OR no_telepon LIKE ?
+        ORDER BY id DESC
+    `;
+    const searchTerm = `%${keyword}%`;
+    const [rows] = await db.query(query, [
+        searchTerm,
+        searchTerm,
+        searchTerm,
+        searchTerm
+    ]);
+    return rows;
+    },
     getById: async (id) => {
         const [rows] = await db.query('SELECT * FROM dokter WHERE id = ?', [id]);
         return rows[0];
