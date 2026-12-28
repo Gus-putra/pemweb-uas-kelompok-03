@@ -48,7 +48,9 @@
     <div class="card shadow-sm mb-3">
         <div class="card-body">
 
-            <label class="form-label">Cari Data Pendaftaran</label>
+            <label class="form-label" for="searchPendaftaran">
+                Cari Data Pendaftaran
+            </label>
 
             <input
                 type="text"
@@ -63,6 +65,37 @@
             </p>
 
         </div>
+    </div>
+
+    <!-- Status Idle -->
+    <div id="statusIdle" class="alert alert-secondary d-none">
+        Menunggu proses pengambilan data pendaftaran.
+    </div>
+
+    <!-- Status Loading -->
+    <div id="statusLoading" class="alert alert-info d-none">
+        Memuat data pendaftaran...
+    </div>
+
+    <!-- Status Success -->
+    <div id="statusSuccess" class="alert alert-success d-none">
+        Data pendaftaran berhasil dimuat.
+    </div>
+
+    <!-- Status Empty -->
+    <div id="statusEmpty" class="alert alert-warning d-none">
+        Belum ada data pendaftaran yang tersedia.
+    </div>
+
+    <!-- Status Error -->
+    <div id="statusError" class="alert alert-danger d-none">
+        <p id="pesanError" class="mb-2">
+            Gagal mengambil data pendaftaran.
+        </p>
+
+        <button type="button" id="tombolRetry" class="btn btn-danger btn-sm">
+            Coba Lagi
+        </button>
     </div>
 
     <!-- Tabel Pendaftaran -->
@@ -86,68 +119,10 @@
 
                     <tbody id="tabelPendaftaran">
 
-                        <% if (pendaftaran.length > 0) { %>
-
-                            <% pendaftaran.forEach(item => { %>
-
-                                <tr data-row="pendaftaran">
-
-                                    <td><%= item.id %></td>
-
-                                    <td><%= item.nama_pasien %></td>
-
-                                    <td><%= item.nama_dokter %></td>
-
-                                    <td>
-                                        <%= item.tanggal_daftar
-                                            ? new Date(item.tanggal_daftar).toLocaleDateString('en-CA')
-                                            : '-' %>
-                                    </td>
-
-                                    <td><%= item.keluhan %></td>
-
-                                    <td>
-                                        <span class="badge bg-info text-dark">
-                                            <%= item.status %>
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <a
-                                            href="/pendaftaran/<%= item.id %>/edit"
-                                            class="btn btn-warning btn-sm">
-                                            Edit
-                                        </a>
-
-                                        <form
-                                            action="/pendaftaran/<%= item.id %>?_method=DELETE"
-                                            method="POST"
-                                            class="d-inline">
-
-                                            <button
-                                                type="button"
-                                                class="btn btn-danger btn-sm"
-                                                data-action="hapus">
-                                                Hapus
-                                            </button>
-
-                                        </form>
-                                    </td>
-
-                                </tr>
-
-                            <% }) %>
-
-                        <% } %>
-
-                        <tr
-                            id="pesanTidakDitemukan"
-                            class="<%= pendaftaran.length > 0 ? 'd-none' : '' %>">
-
+                        <tr id="pesanTidakDitemukan" class="d-none">
                             <td colspan="7" class="text-center">
                                 Data pendaftaran tidak ditemukan.
                             </td>
-
                         </tr>
 
                     </tbody>
