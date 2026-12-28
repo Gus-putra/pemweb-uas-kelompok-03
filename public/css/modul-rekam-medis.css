@@ -1,0 +1,53 @@
+.modal-backdrop-custom {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    align-items: center;
+    justify-content: center;
+    z-index: 1060;
+    padding: 1rem;
+}
+
+.modal-backdrop-custom.is-open {
+    display: flex;
+}
+
+.modal-card-custom {
+    background: #ffffff;
+    border-radius: 0.5rem;
+    max-width: 460px;
+    width: 100%;
+    padding: 1.25rem;
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.25);
+}
+
+.toast-stack-custom {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 1080;
+    max-width: 360px;
+}
+
+.toast-item-custom {
+    padding: 0.75rem 1rem;
+    border-radius: 0.4rem;
+    color: #ffffff;
+    font-size: 0.9rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast-item-custom.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.toast-info { background-color: #0d6efd; }
+.toast-error { background-color: #dc3545; }
