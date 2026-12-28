@@ -21,6 +21,9 @@ app.use('/pasien', pasienRoutes);
 const dokterRoutes = require('./routes/dokterRoutes');
 app.use('/dokter', dokterRoutes);
 
+const dokterApiRoutes = require('./routes/dokterApiRoutes');
+app.use('/api/dokter', dokterApiRoutes);
+
 const obatRoutes = require('./routes/obatRoutes');
 app.use('/obat', obatRoutes);
 
