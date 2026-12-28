@@ -12,7 +12,8 @@
             <div class="card-body">
                 <h3 class="mb-4">Form Tambah Pasien Baru</h3>
 
-                <form action="/pasien" method="POST" id="formPasien" novalidate>
+                <div id="statusFormPasien" class="alert d-none" role="status"></div>
+                <form action="/api/pasien" method="POST" id="formPasien" novalidate>
 
                     <div class="mb-3">
                         <label class="form-label">NIK</label>
@@ -78,3 +79,5 @@
     <script src="/js/pasien.js"></script>
 </body>
 </html>
+
+
