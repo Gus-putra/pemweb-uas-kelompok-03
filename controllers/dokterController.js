@@ -4,7 +4,12 @@ const dokterController = {
     index: async (req, res) => {
         try {
             const dataDokter = await Dokter.getAll();
-            res.render('dokter/index', { dokter: dataDokter });
+
+            res.render('dokter/index', {
+                dokter: dataDokter,
+                success: req.query.success
+            });
+
         } catch (err) {
             console.error(err);
             res.status(500).send('Kesalahan server');
@@ -16,7 +21,7 @@ const dokterController = {
     store: async (req, res) => {
         try {
             await Dokter.create(req.body);
-            res.redirect('/dokter');
+            res.redirect('/dokter?success=tambah');
         } catch (err) {
             console.error(err);
             res.status(500).send('Gagal menambah data dokter');
@@ -35,7 +40,7 @@ const dokterController = {
     update: async (req, res) => {
         try {
             await Dokter.update(req.params.id, req.body);
-            res.redirect('/dokter');
+            res.redirect('/dokter?success=edit');
         } catch (err) {
             console.error(err);
             res.status(500).send('Gagal memperbarui data dokter');
@@ -44,7 +49,7 @@ const dokterController = {
     delete: async (req, res) => {
         try {
             await Dokter.delete(req.params.id);
-            res.redirect('/dokter');
+            res.redirect('/dokter?success=hapus');
         } catch (err) {
             console.error(err);
             res.status(500).send('Gagal menghapus data dokter');

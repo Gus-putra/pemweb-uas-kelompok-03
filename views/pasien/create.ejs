@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,39 +11,70 @@
         <div class="card shadow-sm">
             <div class="card-body">
                 <h3 class="mb-4">Form Tambah Pasien Baru</h3>
-                <form action="/pasien" method="POST">
+
+                <form action="/pasien" method="POST" id="formPasien" novalidate>
+
                     <div class="mb-3">
                         <label class="form-label">NIK</label>
-                        <input type="text" name="nik" class="form-control" required>
+                        <input type="text" name="nik" id="nik"
+                               class="form-control" maxlength="16"
+                               placeholder="Masukkan 16 digit NIK" required>
+                        <div class="invalid-feedback"></div>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">Nama Lengkap</label>
-                        <input type="text" name="nama" class="form-control" required>
+                        <input type="text" name="nama" id="nama"
+                               class="form-control"
+                               placeholder="Masukkan nama lengkap" required>
+                        <div class="invalid-feedback"></div>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">Jenis Kelamin</label>
-                        <select name="jenis_kelamin" class="form-select" required>
+                        <select name="jenis_kelamin" id="jenis_kelamin"
+                                class="form-select" required>
+                            <option value="">Pilih Jenis Kelamin</option>
                             <option value="Laki-laki">Laki-laki</option>
                             <option value="Perempuan">Perempuan</option>
                         </select>
+                        <div class="invalid-feedback"></div>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">Tanggal Lahir</label>
-                        <input type="date" name="tanggal_lahir" class="form-control" required>
+                        <input type="date" name="tanggal_lahir"
+                               id="tanggal_lahir" class="form-control" required>
+                        <div class="invalid-feedback"></div>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">Alamat</label>
-                        <textarea name="alamat" class="form-control" rows="2" required></textarea>
+                        <textarea name="alamat" id="alamat"
+                                  class="form-control" rows="2"
+                                  placeholder="Masukkan alamat lengkap" required></textarea>
+                        <div class="invalid-feedback"></div>
                     </div>
+
                     <div class="mb-3">
                         <label class="form-label">No Telepon</label>
-                        <input type="text" name="no_telepon" class="form-control" required>
+                        <input type="text" name="no_telepon"
+                               id="no_telepon" class="form-control"
+                               placeholder="Masukkan nomor telepon"
+                               maxlength="15" required>
+                        <div class="invalid-feedback"></div>
                     </div>
-                    <button type="submit" class="btn btn-success">Simpan Data</button>
+
+                    <button type="submit" class="btn btn-success">
+                        Simpan Data
+                    </button>
+
                     <a href="/pasien" class="btn btn-secondary">Batal</a>
                 </form>
             </div>
         </div>
-    </div>
+        </div>
+
+    <script src="/js/pasien.js"></script>
 </body>
 </html>
