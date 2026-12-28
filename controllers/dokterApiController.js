@@ -4,7 +4,11 @@ const dokterApiController = {
     // GET: Mengambil semua data dokter
     index: async (req, res) => {
         try {
-            const data = await Dokter.getAll();
+            const keyword = req.query.q;
+
+            const data = keyword
+                ? await Dokter.search(keyword)
+                : await Dokter.getAll();
 
             res.status(200).json({
                 sukses: true,
@@ -48,13 +52,24 @@ const dokterApiController = {
     // POST: Menambahkan data dokter
     store: async (req, res) => {
         try {
-            const { nama_dokter, spesialisasi, jadwal_praktik, no_telepon } = req.body;
+           const { nama_dokter, spesialisasi, jadwal_praktik, no_telepon } = req.body;
 
-            if (!nama_dokter || !spesialisasi || !jadwal_praktik || !no_telepon) {
-                return res.status(400).json({
-                    sukses: false,
-                    pesan: 'Semua field wajib diisi'
-                });
+            const rules = {
+                nama_dokter: /^[A-Za-zÀ-ÿ\s.,'-]{3,100}$/,
+                spesialisasi: /^[A-Za-zÀ-ÿ\s-]{3,50}$/,
+                jadwal_praktik: /^[A-Za-z0-9\s,:-]{3,100}$/,
+                no_telepon: /^[0-9+\-\s]{10,15}$/
+            };
+
+            const data = { nama_dokter, spesialisasi, jadwal_praktik, no_telepon };
+
+            for (const field in rules) {
+                if (!data[field] || !rules[field].test(data[field].trim())) {
+                    return res.status(400).json({
+                        sukses: false,
+                        pesan: `Format ${field} tidak valid`
+                    });
+                }
             }
 
             const [result] = await Dokter.create(req.body);
@@ -76,13 +91,24 @@ const dokterApiController = {
     // PUT: Memperbarui data dokter
     update: async (req, res) => {
         try {
-            const { nama_dokter, spesialisasi, jadwal_praktik, no_telepon } = req.body;
+           const { nama_dokter, spesialisasi, jadwal_praktik, no_telepon } = req.body;
 
-            if (!nama_dokter || !spesialisasi || !jadwal_praktik || !no_telepon) {
-                return res.status(400).json({
-                    sukses: false,
-                    pesan: 'Semua field wajib diisi'
-                });
+            const rules = {
+                nama_dokter: /^[A-Za-zÀ-ÿ\s.,'-]{3,100}$/,
+                spesialisasi: /^[A-Za-zÀ-ÿ\s-]{3,50}$/,
+                jadwal_praktik: /^[A-Za-z0-9\s,:-]{3,100}$/,
+                no_telepon: /^[0-9+\-\s]{10,15}$/
+            };
+
+            const data = { nama_dokter, spesialisasi, jadwal_praktik, no_telepon };
+
+            for (const field in rules) {
+                if (!data[field] || !rules[field].test(data[field].trim())) {
+                    return res.status(400).json({
+                        sukses: false,
+                        pesan: `Format ${field} tidak valid`
+                    });
+                }
             }
 
             const dokter = await Dokter.getById(req.params.id);

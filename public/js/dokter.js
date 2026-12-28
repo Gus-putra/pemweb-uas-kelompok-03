@@ -72,13 +72,37 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedForm = null;
     });
 
-    confirmDelete.addEventListener('click', () => {
-        if (selectedForm) {
-            selectedForm.submit();
+    confirmDelete.addEventListener('click', async () => {
+    if (selectedForm) {
+        const id = selectedForm.action.match(/\/dokter\/(\d+)/)[1];
+
+        try {
+            const response = await fetch(`/api/dokter/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (!response.ok) {
+                throw new Error('Gagal menghapus data dokter');
+            }
+
+            selectedForm.closest('tr').remove();
+
             deleteModal.classList.remove('active');
             selectedForm = null;
+
+            const toast = document.getElementById('toastNotification');
+
+            if (toast) {
+                toast.textContent = 'Data dokter berhasil dihapus!';
+                toast.classList.add('active');
+            }
+
+        } catch (error) {
+            console.error(error);
+            alert('Gagal menghapus data dokter.');
         }
-    });
+    }
+});
 
     deleteModal.addEventListener('click', event => {
         if (event.target === deleteModal) {
@@ -94,18 +118,184 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     }
-        // Live Search Dokter
+    // Live Search Dokter menggunakan Fetch API
     const searchDokter = document.getElementById('searchDokter');
+    const tabelDokter = document.querySelector('tbody');
 
-    if (searchDokter) {
+    if (searchDokter && tabelDokter) {
+        let timerPencarian;
+
         searchDokter.addEventListener('input', () => {
-            const keyword = searchDokter.value.toLowerCase();
-            const rows = document.querySelectorAll('tbody tr');
+            clearTimeout(timerPencarian);
 
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(keyword) ? '' : 'none';
-            });
+            timerPencarian = setTimeout(async () => {
+                const keyword = searchDokter.value.trim();
+
+                tabelDokter.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center">Memuat data...</td>
+                    </tr>
+                `;
+
+                try {
+                    const response = await fetch(
+                        `/api/dokter?q=${encodeURIComponent(keyword)}`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error('Gagal mengambil data dokter');
+                    }
+
+                    const hasil = await response.json();
+                    tabelDokter.innerHTML = '';
+
+                    if (hasil.data.length === 0) {
+                        tabelDokter.innerHTML = `
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    Data dokter tidak ditemukan.
+                                </td>
+                            </tr>
+                        `;
+                        return;
+                    }
+
+                    hasil.data.forEach(d => {
+                        tabelDokter.innerHTML += `
+                            <tr>
+                                <td>${d.id}</td>
+                                <td>${d.nama_dokter}</td>
+                                <td>${d.spesialisasi}</td>
+                                <td>${d.jadwal_praktik}</td>
+                                <td>${d.no_telepon}</td>
+                                <td>
+                                    <a href="/dokter/${d.id}/edit"
+                                    class="btn btn-warning btn-sm">Edit</a>
+                                    <form action="/dokter/${d.id}?_method=DELETE"
+                                        method="POST" class="d-inline">
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm btn-delete">
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                } catch (error) {
+                    tabelDokter.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="text-center text-danger">
+                                Gagal memuat data.
+                                <button type="button" id="retryDokter"
+                                        class="btn btn-sm btn-primary">
+                                    Coba Lagi
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+
+                    document.getElementById('retryDokter')
+                        .addEventListener('click', () => searchDokter.dispatchEvent(new Event('input')));
+                }
+            }, 300);
+        });
+        // Memuat daftar dokter saat halaman dibuka
+        searchDokter.dispatchEvent(new Event('input'));
+    }
+    // Edit Dokter menggunakan Fetch API
+    const formEditDokter = document.getElementById('formEditDokter');
+
+    if (formEditDokter) {
+        formEditDokter.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const id = new URL(formEditDokter.action).pathname.match(/\/dokter\/(\d+)/)[1];
+
+            const data = Object.fromEntries(new FormData(formEditDokter));
+
+            try {
+                const response = await fetch(`/api/dokter/${id}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const hasil = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(hasil.pesan || 'Gagal memperbarui data dokter');
+                }
+
+                alert('Data dokter berhasil diperbarui!');
+                window.location.href = '/dokter';
+
+            } catch (error) {
+                console.error(error);
+                alert(error.message);
+            }
+        });
+    }
+    // Tambah Dokter menggunakan Fetch API
+    const formTambahDokter = document.getElementById('formTambahDokter');
+
+    if (formTambahDokter) {
+        formTambahDokter.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!formTambahDokter.checkValidity() ||
+                formTambahDokter.querySelector('.is-invalid')) {
+                return;
+            }
+
+            const data = Object.fromEntries(
+                new FormData(formTambahDokter)
+            );
+
+            try {
+                const response = await fetch('/api/dokter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const hasil = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(hasil.pesan || 'Gagal menambahkan dokter');
+                }
+
+                formTambahDokter.reset();
+
+                let pesan = document.getElementById('pesanTambahDokter');
+
+                if (!pesan) {
+                    pesan = document.createElement('div');
+                    pesan.id = 'pesanTambahDokter';
+                    pesan.className = 'alert alert-success mt-3';
+                    formTambahDokter.after(pesan);
+                }
+
+                pesan.textContent = hasil.pesan;
+
+            } catch (error) {
+                console.error(error);
+
+                let pesan = document.getElementById('pesanTambahDokter');
+
+                if (!pesan) {
+                    pesan = document.createElement('div');
+                    pesan.id = 'pesanTambahDokter';
+                    pesan.className = 'alert alert-danger mt-3';
+                    formTambahDokter.after(pesan);
+                }
+
+                pesan.textContent = error.message;
+            }
         });
     }
     // Toast Notification
