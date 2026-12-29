@@ -42,6 +42,9 @@ app.use('/rekam-medis', rekamMedisRoutes);
 const rekamMedisApiRoutes = require('./routes/rekamMedisApiRoutes');
 app.use('/api/rekam-medis', rekamMedisApiRoutes);
 
+const obatApiRoutes = require('./routes/obatApiRoutes');
+app.use('/api/obat', obatApiRoutes);
+
 app.get('/', (req, res) => {
     res.render('index');
 });
