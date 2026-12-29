@@ -33,6 +33,9 @@ app.use('/pendaftaran', pendaftaranRoutes);
 const rekamMedisRoutes = require('./routes/rekamMedisRoutes');
 app.use('/rekam-medis', rekamMedisRoutes);
 
+const obatApiRoutes = require('./routes/obatApiRoutes');
+app.use('/api/obat', obatApiRoutes);
+
 app.get('/', (req, res) => {
     res.render('index');
 });
