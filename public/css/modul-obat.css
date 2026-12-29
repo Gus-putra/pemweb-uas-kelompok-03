@@ -63,6 +63,10 @@
     background-color: #0d6efd;
 }
 
+.custom-toast.toast-success {
+    background-color: #198754;
+}
+
 /* Indikator Validasi Inline */
 .error-msg {
     display: block;
