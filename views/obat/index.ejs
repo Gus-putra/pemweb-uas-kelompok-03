@@ -13,9 +13,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
             <div>
                 <h2 class="fw-bold mb-1"><i class="bi bi-capsule text-warning me-2"></i>Inventaris Obat</h2>
-                <p id="counter-obat" class="text-muted mb-0">
-                    Menampilkan <%= obat.length %> dari <%= obat.length %> data obat
-                </p>
+                <p id="counter-obat" class="text-muted mb-0">Memuat data obat...</p>
             </div>
             <div class="d-flex gap-2">
                 <a href="/" class="btn btn-outline-secondary">
@@ -33,13 +31,32 @@
                 <div class="input-group">
                     <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
                     <input type="text" id="search-obat" class="form-control border-start-0"
-                           placeholder="Cari nama obat, kategori, stok, atau tanggal kedaluwarsa secara instan...">
+                           placeholder="Cari nama obat atau kategori secara real-time...">
                 </div>
             </div>
         </div>
 
-        <!-- Tabel Data Obat -->
-        <div class="card shadow-sm border-0">
+        <!-- State 2: Loading Indicator -->
+        <div id="state-loading" class="text-center py-5 d-none">
+            <div class="spinner-border text-primary mb-2" role="status">
+                <span class="visually-hidden">Memuat...</span>
+            </div>
+            <p class="text-muted mb-0">Mengambil data dari server...</p>
+        </div>
+
+        <!-- State 5: Error State + Tombol Retry -->
+        <div id="state-error" class="alert alert-danger d-none align-items-center justify-content-between" role="alert">
+            <div>
+                <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                <span id="error-message-text">Gagal memuat data obat.</span>
+            </div>
+            <button type="button" id="btn-retry-obat" class="btn btn-sm btn-outline-danger fw-semibold">
+                <i class="bi bi-arrow-clockwise me-1"></i> Coba Lagi
+            </button>
+        </div>
+
+        <!-- Tabel Data Obat (State 3: Success & State 4: Empty) -->
+        <div id="tabel-wrapper" class="card shadow-sm border-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
@@ -53,59 +70,13 @@
                             <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
-                    <tbody id="tbody-obat">
-                        <% if (obat.length === 0) { %>
-                            <tr>
-                                <td colspan="7" class="text-center py-4 text-muted">Belum ada data obat.</td>
-                            </tr>
-                        <% } else { %>
-                            <% obat.forEach((item, index) => { 
-                                const tglExp = item.tanggal_kedaluwarsa 
-                                    ? new Date(item.tanggal_kedaluwarsa).toISOString().split('T')[0] 
-                                    : '-';
-                            %>
-                                <tr class="row-obat">
-                                    <td><%= index + 1 %></td>
-                                    <td class="fw-semibold"><%= item.nama_obat %></td>
-                                    <td><span class="badge bg-info text-dark"><%= item.kategori %></span></td>
-                                    <td><%= item.stok %></td>
-                                    <td>Rp <%= Number(item.harga_satuan).toLocaleString('id-ID') %></td>
-                                    <td><%= tglExp %></td>
-                                    <td class="text-center">
-                                        <button type="button"
-                                            class="btn btn-sm btn-outline-info btn-detail-obat me-1"
-                                            data-nama="<%= item.nama_obat %>"
-                                            data-kategori="<%= item.kategori %>"
-                                            data-stok="<%= item.stok %>"
-                                            data-harga="<%= item.harga_satuan %>"
-                                            data-kadaluarsa="<%= tglExp %>">
-                                            <i class="bi bi-eye"></i> Detail
-                                        </button>
-                                        <a href="/obat/<%= item.id %>/edit" class="btn btn-sm btn-warning me-1">
-                                            <i class="bi bi-pencil"></i> Edit
-                                        </a>
-                                        <button type="button"
-                                            class="btn btn-sm btn-danger btn-hapus-obat"
-                                            data-id="<%= item.id %>"
-                                            data-nama="<%= item.nama_obat %>">
-                                            <i class="bi bi-trash"></i> Hapus
-                                        </button>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                            <tr id="empty-search-row" class="hidden-row">
-                                <td colspan="7" class="text-center py-4 text-muted">
-                                    Tidak ada obat yang cocok dengan kata kunci pencarian.
-                                </td>
-                            </tr>
-                        <% } %>
-                    </tbody>
+                    <tbody id="tbody-obat"></tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Custom Modal Konfirmasi Hapus (Pengganti confirm()) -->
+    <!-- Custom Modal Konfirmasi Hapus (Zero-Reload via DELETE /api/obat/:id) -->
     <div id="modal-hapus-obat" class="custom-modal-backdrop" role="dialog" aria-modal="true">
         <div class="custom-modal-box">
             <h5 class="fw-bold text-danger mb-2">
@@ -116,9 +87,7 @@
             </p>
             <div class="d-flex justify-content-end gap-2">
                 <button type="button" class="btn btn-secondary btn-tutup-modal">Batal</button>
-                <form id="form-hapus-obat" method="POST" class="d-inline">
-                    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
-                </form>
+                <button type="button" id="btn-konfirmasi-hapus" class="btn btn-danger">Ya, Hapus</button>
             </div>
         </div>
     </div>
