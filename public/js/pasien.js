@@ -12,12 +12,97 @@ document.addEventListener('DOMContentLoaded', () => {
     const tanggalLahir = document.getElementById('tanggal_lahir');
     const alamat = document.getElementById('alamat');
     const telepon = document.getElementById('no_telepon');
+    const provinsi = document.getElementById('provinsi');
+    const kabupaten = document.getElementById('kabupaten');
+    const kecamatan = document.getElementById('kecamatan');
+    const desa = document.getElementById('desa');   
 
     const pola = {
         nik: /^[0-9]{16}$/,
         nama: /^[A-Za-z\s'.-]{3,100}$/,
         telepon: /^[0-9]{10,15}$/
     };
+
+    const API_WILAYAH = 'https://www.emsifa.com/api-wilayah-indonesia/v2';
+
+    async function muatWilayah(url, select, placeholder) {
+        select.disabled = true;
+        select.innerHTML = '<option value="">Memuat data...</option>';
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('Gagal mengambil data wilayah');
+
+            const hasil = await response.json();
+
+            select.innerHTML = `<option value="">${placeholder}</option>`;
+
+            hasil.data.forEach(wilayah => {
+                const option = document.createElement('option');
+                option.value = wilayah.id;
+                option.textContent = wilayah.name;
+                select.appendChild(option);
+            });
+
+            select.disabled = false;
+        } catch (error) {
+            console.error(error);
+            select.innerHTML = '<option value="">Gagal memuat data</option>';
+        }
+    }
+
+    muatWilayah(
+        `${API_WILAYAH}/provinces.json`,
+        provinsi,
+        'Pilih Provinsi'
+    );
+
+    provinsi.addEventListener('change', () => {
+        kabupaten.disabled = true;
+        kecamatan.disabled = true;
+        desa.disabled = true;
+
+        kabupaten.innerHTML = '<option value="">Pilih Kabupaten/Kota</option>';
+        kecamatan.innerHTML = '<option value="">Pilih Kecamatan</option>';
+        desa.innerHTML = '<option value="">Pilih Desa/Kelurahan</option>';
+
+        if (provinsi.value) {
+            muatWilayah(
+                `${API_WILAYAH}/regencies/${provinsi.value}.json`,
+                kabupaten,
+                'Pilih Kabupaten/Kota'
+            );
+        }
+    });
+
+    kabupaten.addEventListener('change', () => {
+        kecamatan.disabled = true;
+        desa.disabled = true;
+
+        kecamatan.innerHTML = '<option value="">Pilih Kecamatan</option>';
+        desa.innerHTML = '<option value="">Pilih Desa/Kelurahan</option>';
+
+        if (kabupaten.value) {
+            muatWilayah(
+                `${API_WILAYAH}/districts/${kabupaten.value}.json`,
+                kecamatan,
+                'Pilih Kecamatan'
+            );
+        }
+    });
+
+    kecamatan.addEventListener('change', () => {
+        desa.disabled = true;
+        desa.innerHTML = '<option value="">Pilih Desa/Kelurahan</option>';
+
+        if (kecamatan.value) {
+            muatWilayah(
+                `${API_WILAYAH}/villages/${kecamatan.value}.json`,
+                desa,
+                'Pilih Desa/Kelurahan'
+            );
+        }
+    });
 
     function tampilkanStatus(pesan, tipe) {
         if (!statusForm) return;
@@ -116,6 +201,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const dataPasien = Object.fromEntries(
             new FormData(form).entries()
         );
+
+        const namaProvinsi = provinsi.selectedOptions[0]?.textContent;
+        const namaKabupaten = kabupaten.selectedOptions[0]?.textContent;
+        const namaKecamatan = kecamatan.selectedOptions[0]?.textContent;
+        const namaDesa = desa.selectedOptions[0]?.textContent;
+
+        dataPasien.alamat =
+            `${alamat.value.trim()}, ${namaDesa}, ${namaKecamatan}, ${namaKabupaten}, ${namaProvinsi}`;
 
         tombolSubmit.disabled = true;
         tampilkanStatus('Sedang menyimpan data pasien...', 'info');

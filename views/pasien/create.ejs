@@ -50,10 +50,39 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Alamat</label>
+                        <label class="form-label">Provinsi</label>
+                        <select id="provinsi" class="form-select" required>
+                            <option value="">Pilih Provinsi</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kabupaten/Kota</label>
+                        <select id="kabupaten" class="form-select" required disabled>
+                            <option value="">Pilih Kabupaten/Kota</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kecamatan</label>
+                        <select id="kecamatan" class="form-select" required disabled>
+                            <option value="">Pilih Kecamatan</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Desa/Kelurahan</label>
+                        <select id="desa" class="form-select" required disabled>
+                            <option value="">Pilih Desa/Kelurahan</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Alamat Lengkap</label>
                         <textarea name="alamat" id="alamat"
-                                  class="form-control" rows="2"
-                                  placeholder="Masukkan alamat lengkap" required></textarea>
+                                class="form-control" rows="2"
+                                placeholder="Masukkan nama jalan, nomor rumah, dan detail lainnya"
+                                required></textarea>
                         <div class="invalid-feedback"></div>
                     </div>
 
