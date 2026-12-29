@@ -1,5 +1,4 @@
-﻿
-const express = require('express');
+﻿const express = require('express');
 const app = express();
 const methodOverride = require('method-override');
 const path = require('path');
@@ -40,6 +39,9 @@ app.use('/pendaftaran', pendaftaranRoutes);
 const rekamMedisRoutes = require('./routes/rekamMedisRoutes');
 app.use('/rekam-medis', rekamMedisRoutes);
 
+const rekamMedisApiRoutes = require('./routes/rekamMedisApiRoutes');
+app.use('/api/rekam-medis', rekamMedisApiRoutes);
+
 app.get('/', (req, res) => {
     res.render('index');
 });
@@ -49,4 +51,3 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log(`Server berjalan di http://localhost:${PORT}`);
 });
-
